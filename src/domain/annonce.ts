@@ -1,3 +1,4 @@
+import type { FastifyReply } from "fastify";
 import type { Credits } from "./credits.ts";
 import { AchatDeSaPropreAnnonce, PrixInvalide } from "./erreurs.ts";
 import type { AnnonceId, JoueurId, ObjetId } from "./identifiants.ts";
@@ -48,5 +49,13 @@ export class Annonce {
       netVendeur: this.prix.moins(prelevement),
       concluLe: le,
     };
+  }
+
+  // Annulation par le vendeur : 204 si c'est bien lui, 403 sinon.
+  annuler(demandeurId: JoueurId, reply: FastifyReply): FastifyReply {
+    if (demandeurId !== this.vendeurId) {
+      return reply.code(403).send({ erreur: "Seul le vendeur peut annuler son Annonce" });
+    }
+    return reply.code(204).send();
   }
 }
